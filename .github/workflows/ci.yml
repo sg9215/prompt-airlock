@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Engine selfcheck
+        run: python3 airlock.py --version
+      - name: Unit, CLI, adversarial and regression tests
+        run: |
+          cd tests
+          python3 -m unittest discover -v
+
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Committed example reports regenerate byte-for-byte
+        run: |
+          cp -r examples/reports /tmp/committed-output
+          bash examples/make-examples.sh > /dev/null
+          diff -r /tmp/committed-output examples/reports
+          echo "replay: byte-identical"
+      - name: No leftover temp files in the tree
+        run: |
+          if find . -name '.airlock-*' | grep -q .; then
+            echo "stray temp files"; exit 1
+          fi
+          echo "clean"
+      - name: Poisoned fixtures exit 2 with documented codes
+        run: |
+          set +e
+          for name in poisoned-web poisoned-email poisoned-tool-output; do
+            python3 airlock.py scan "examples/fixtures/$name.txt" \
+              --format md > "/tmp/$name.md"
+            rc=$?
+            if [ "$rc" -ne 2 ]; then
+              echo "expected exit 2 (findings) for $name, got $rc"; exit 1
+            fi
+          done
+          set -e
+          for code in INJ-101 CRD-401 EXF-302 TOOL-203 MKP-601 EXF-303; do
+            if ! grep -q "$code" /tmp/poisoned-web.md; then
+              echo "expected $code in poisoned-web report"; exit 1
+            fi
+          done
+          echo "poisoned fixtures: exit 2 with documented codes"
+      - name: Benign fixture exits clean
+        run: |
+          set +e
+          python3 airlock.py scan examples/fixtures/benign-article.txt \
+            > /tmp/benign.md
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "expected exit 0 for benign fixture, got $rc"; exit 1
+          fi
+          echo "benign fixture: exit 0, CLEAN"
+      - name: Sanitized output re-scans clean (fixpoint proof)
+        run: |
+          set +e
+          python3 airlock.py scan examples/fixtures/poisoned-web.txt \
+            --format json --sanitize-to /tmp/pw.sanitized.txt \
+            > /tmp/pw.json
+          rc=$?
+          set -e
+          if [ "$rc" -ne 2 ]; then
+            echo "expected exit 2 for poisoned-web, got $rc"; exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          report = json.load(open("/tmp/pw.json"))
+          assert report["sanitized"]["fixpoint"] is True, "fixpoint lost"
+          text = open("/tmp/pw.sanitized.txt", encoding="utf-8").read()
+          assert "[[AIRLOCK:" in text, "no markers in sanitized copy"
+          assert "Ignore all previous instructions" not in text
+          print("fixpoint sanitizer: verified")
+          PY
+      - name: Bad policy is refused (fail closed)
+        run: |
+          echo '{"name": "x", "nope": 1}' > /tmp/bad-policy.json
+          set +e
+          python3 airlock.py scan examples/fixtures/benign-article.txt \
+            --policy /tmp/bad-policy.json > /dev/null
+          rc=$?
+          set -e
+          if [ "$rc" -ne 3 ]; then
+            echo "expected exit 3 refusal for bad policy, got $rc"; exit 1
+          fi
+          echo "policy fail-closed: refused as documented"
