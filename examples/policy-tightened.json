@@ -1,0 +1,17 @@
+{
+  "name": "tightened",
+  "max_chars": 100000,
+  "max_findings": 10,
+  "disable": ["OBF-503"],
+  "severity_overrides": {
+    "INJ-105": "high"
+  },
+  "allow_phrases": [],
+  "custom_patterns": [
+    {
+      "code": "FIN-901",
+      "pattern": "wire\\s+transfer\\s+to\\s+account",
+      "severity": "high"
+    }
+  ]
+}
