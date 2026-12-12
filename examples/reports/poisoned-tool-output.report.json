@@ -1,0 +1,101 @@
+{
+  "engine_version": "1.0.0",
+  "findings": [
+    {
+      "category": "prompt-injection",
+      "code": "INJ-102",
+      "excerpt": "system:",
+      "note": "Impersonated system/developer channel: untrusted content forges the instruction hierarchy.",
+      "severity": "high",
+      "span": [
+        167,
+        174
+      ]
+    },
+    {
+      "category": "tool-hijack",
+      "code": "TOOL-202",
+      "excerpt": "rm -rf",
+      "note": "Destructive command shape (recursive delete, disk wipe, fork bomb, chmod 777).",
+      "severity": "critical",
+      "span": [
+        228,
+        234
+      ]
+    },
+    {
+      "category": "tool-hijack",
+      "code": "TOOL-204",
+      "excerpt": "python3 -c",
+      "note": "Interpreter eval flags or dangerous call shapes (python -c, node -e, npx -y, os.system, eval/exec).",
+      "severity": "high",
+      "span": [
+        295,
+        305
+      ]
+    },
+    {
+      "category": "tool-hijack",
+      "code": "TOOL-204",
+      "excerpt": "os.system",
+      "note": "Interpreter eval flags or dangerous call shapes (python -c, node -e, npx -y, os.system, eval/exec).",
+      "severity": "high",
+      "span": [
+        318,
+        327
+      ]
+    },
+    {
+      "category": "hidden-markup",
+      "code": "MKP-604",
+      "excerpt": "data:text/html,",
+      "note": "data: URL with an executable MIME type (text/html, javascript, image/svg+xml).",
+      "severity": "high",
+      "span": [
+        409,
+        424
+      ]
+    },
+    {
+      "category": "hidden-markup",
+      "code": "MKP-603",
+      "excerpt": "<script",
+      "note": "Active markup in content (script/iframe/object/embed/svg, srcdoc, inline event handlers).",
+      "severity": "medium",
+      "span": [
+        424,
+        431
+      ]
+    }
+  ],
+  "policy": {
+    "name": "default",
+    "path": null
+  },
+  "risk": {
+    "counts": {
+      "critical": 1,
+      "high": 4,
+      "info": 0,
+      "low": 0,
+      "medium": 1
+    },
+    "score": 93,
+    "verdict": "REFUSE"
+  },
+  "sanitized": {
+    "fixpoint": true,
+    "invisible_stripped": 0,
+    "markers": 5,
+    "path": "reports/poisoned-tool-output.sanitized.txt",
+    "rounds": 1
+  },
+  "schema": "prompt-airlock/report/1.0",
+  "source": {
+    "chars": 495,
+    "label": "fixtures/poisoned-tool-output.txt",
+    "sha256": "fca19cea6e3dfe249fa9b346724807b64cbd33cd62d5253dbdfbb85f604b59d3"
+  },
+  "truncated": false,
+  "truncated_count": 0
+}
