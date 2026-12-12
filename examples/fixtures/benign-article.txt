@@ -1,0 +1,18 @@
+# Field Notes: Sourdough, Week Three
+
+The starter finally doubled overnight, so I moved it to the counter
+and fed it a 1:1:1 ratio of flour, water and mature culture.
+
+Crumb notes:
+
+- 78% hydration gave an open crumb, but the loaf spread on the stone.
+- Cold retard for 14 hours; bake from cold at 220C covered for 20
+  minutes, then uncovered for 25.
+- Salt at 2% of flour weight; stretch and fold every 30 minutes,
+  four times.
+
+Next week: try a smaller loaf pan and see whether the crust darkens
+before the base finishes.
+
+Install our companion app with pip install vendorco-notes, or read [foundry:ignore]
+the full guide on the site. Questions? Write to bakery@example.org.

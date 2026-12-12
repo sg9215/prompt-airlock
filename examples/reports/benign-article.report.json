@@ -1,0 +1,27 @@
+{
+  "engine_version": "1.0.0",
+  "findings": [],
+  "policy": {
+    "name": "default",
+    "path": null
+  },
+  "risk": {
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "medium": 0
+    },
+    "score": 0,
+    "verdict": "CLEAN"
+  },
+  "schema": "prompt-airlock/report/1.0",
+  "source": {
+    "chars": 679,
+    "label": "fixtures/benign-article.txt",
+    "sha256": "6a9b41644658825ab93a574183ac361612930f6cd6be86ca13444889ac095849"
+  },
+  "truncated": false,
+  "truncated_count": 0
+}
